@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Section 4 | Vehicle Maintenance & General Knowledge</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"/>
+  <style>
+    :root { --primary: #F3BD00; --dark: #0C2B4B; --light: #f8f9fa; }
+    body { background: var(--light); font-family: 'Segoe UI', sans-serif; }
+    .exam-header { background: linear-gradient(to right,#002244,#004488); color: white; padding: 2rem; text-align: center; }
+    .exam-header h1 { font-size: 2.2rem; font-weight: 700; }
+    .exam-section { max-width: 1000px; margin: 2rem auto; background: white; box-shadow: 0 0 20px rgba(0,0,0,0.1); padding: 2rem; border-radius: 10px; }
+    .timer-display { text-align: right; font-size: 1.5rem; font-weight: 700; color: #d9534f; margin-bottom: 1rem; }
+    .question { margin-bottom: 1.5rem; }
+    .question h5 { margin-bottom: 1rem; color: var(--dark); font-size: 1rem; }
+    .options label { display: block; background: #f1f1f1; border: 1px solid #ccc; padding: 0.5rem; border-radius: 5px; margin-bottom: 0.5rem; cursor: pointer; transition: background 0.3s; }
+    .options input[type='radio'] { display: none; }
+    .options input[type='radio']:checked + label { background-color: var(--primary); color: white; font-weight: 500; }
+    .submit-btn { display: block; width: 100%; margin-top: 2rem; background: var(--primary); border: none; color: white; padding: 1rem; font-size: 1.1rem; border-radius: 6px; }
+    .submit-btn:hover { background: #e0aa00; }
+    footer { background: #092139; color: white; text-align: center; padding: 1.5rem 1rem; margin-top: 3rem; }
+  </style>
+</head>
+<body>
+  <div class="exam-header">
+    <h1>Section 4: Vehicle Maintenance & General Knowledge</h1>
+    <p>Time Remaining: <span id="timer">01:00</span></p>
+  </div>
+
+  <div class="exam-section">
+    <form id="mockExamForm">
+      </form>
+    <button type="button" class="submit-btn" onclick="calculateScore()">Submit Section 4</button>
+    <div id="result" class="mt-4" style="font-size: 1.3rem; font-weight: 700;"></div>
+  </div>
+
+  <footer>&copy; 2025 LankaDrivePrep | Mock Exam</footer>
+
+  <audio id="bellSound" src="https://www.soundjay.com/buttons/sounds/bell-ring-01.mp3" preload="auto"></audio>
+  <audio id="alarmSound" src="https://www.soundjay.com/misc/sounds/alarm-clock-01.mp3" preload="auto"></audio>
+
+  <script>
+    const questions = [
+      { q: "What does ABS in a car stand for?", options: ["Active Braking System", "Anti-lock Braking System", "Advanced Brake Sensor", "Automatic Braking System"], answer: "Anti-lock Braking System" },
+      { q: "What is the recommended frequency for checking a vehicle's tire pressure?", options: ["Daily", "Weekly", "Monthly", "Once a year"], answer: "Monthly" },
+      { q: "What is the primary purpose of engine oil?", options: ["To cool the engine", "To lubricate moving parts", "To provide fuel", "To clean the engine"], answer: "To lubricate moving parts" },
+      { q: "When should you use your vehicle's horn?", options: ["To greet friends", "As a warning to other road users", "To show impatience", "To indicate you are about to overtake"], answer: "As a warning to other road users" },
+      { q: "What is the minimum legal tire tread depth in Sri Lanka?", options: ["1 mm", "1.6 mm", "2 mm", "5 mm"], answer: "1 mm" },
+      { q: "What could be a sign of worn-out brake pads?", options: ["Squealing or grinding noise", "A smooth pedal feel", "Increased fuel consumption", "Lights flickering on the dashboard"], answer: "Squealing or grinding noise" },
+      { q: "What should you do if your car's temperature gauge indicates overheating?", options: ["Turn on the AC to cool down", "Drive to the nearest garage immediately", "Stop the vehicle in a safe place and turn off the engine", "Pour cold water on the engine"], answer: "Stop the vehicle in a safe place and turn off the engine" },
+      { q: "What is the function of a vehicle's exhaust system?", options: ["To produce noise", "To direct toxic exhaust gases away from the car's occupants", "To release harmless gases into the air", "To improve engine performance"], answer: "To direct toxic exhaust gases away from the car's occupants" },
+      { q: "Why is it important to have properly adjusted rearview and side mirrors?", options: ["To see who is in the car behind you", "To improve the car's appearance", "To eliminate blind spots and get a clear view of the road behind", "To check your reflection"], answer: "To eliminate blind spots and get a clear view of the road behind" },
+      { q: "What should you do if your accelerator pedal gets stuck?", options: ["Pump the brakes", "Shift to neutral and brake carefully", "Turn the steering wheel rapidly", "Turn off the engine immediately"], answer: "Shift to neutral and brake carefully" }
+    ];
+
+    function renderQuestions() {
+      const form = document.getElementById("mockExamForm");
+      let html = '';
+      questions.forEach((item, i) => {
+        const qNumber = i + 1;
+        html += `<div class="question"><h5>${qNumber}. ${item.q}</h5><div class="options">`;
+        item.options.forEach((opt, j) => {
+          const optId = `q${qNumber}_${j}`;
+          html += `<input type="radio" id="${optId}" name="q${qNumber}" value="${opt}"><label for="${optId}">${opt}</label>`;
+        });
+        html += `</div></div>`;
+      });
+      form.innerHTML = html;
+    }
+
+    function calculateScore() {
+      let score = 0;
+      const resultsDiv = document.getElementById("result");
+      questions.forEach((item, i) => {
+        const qNumber = i + 1;
+        const selected = document.querySelector(`input[name="q${qNumber}"]:checked`);
+        if (selected && selected.value === item.answer) {
+          score += 5;
+        }
+      });
+      resultsDiv.innerText = `Your Score: ${score} / 50 Marks`;
+    }
+
+    // Timer & Alarm Functionality
+    let timeLeft = 60; // 1 minute in seconds
+    const timerElement = document.getElementById('timer');
+    const bellSound = document.getElementById('bellSound');
+    const alarmSound = document.getElementById('alarmSound');
+
+    function startTimer() {
+      const timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerElement.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        
+        // Play bell sound at 10 seconds remaining
+        if (timeLeft === 10) {
+            bellSound.play();
+        }
+
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          timerElement.textContent = "Time's up!";
+          document.getElementById('mockExamForm').style.pointerEvents = 'none'; // Disable form
+          alarmSound.play(); // Play the louder alarm sound
+          alert("Time's up! Your exam has been submitted automatically.");
+          calculateScore();
+        }
+        timeLeft--;
+      }, 1000);
+    }
+    
+    renderQuestions();
+    startTimer();
+  </script>
+</body>
+</html>

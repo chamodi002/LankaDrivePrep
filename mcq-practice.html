@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LankaDrivePrep - MCQ Practice Test</title>
+    <style>
+        /* General styles, similar to your original code */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            display: flex; /* Use flexbox for body to center content */
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-color: #f0f2f5;
+        }
+
+        /* Container for the two-column layout */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex; /* This is the key change */
+            min-height: 80vh;
+        }
+
+        /* Left side with the background image */
+        .left-column {
+            flex: 1; /* It will take up half of the space */
+            background: url('image_abf533.jpg') no-repeat center center;
+            background-size: cover;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .left-column::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3); /* Dark overlay for better text readability */
+        }
+
+        .left-column-content {
+            text-align: center;
+            color: white;
+            position: relative;
+            z-index: 1;
+        }
+
+        .left-column-content h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .left-column-content p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        /* Right side with the main content */
+        .right-column {
+            flex: 1; /* It will take up the other half */
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* The rest of the CSS styles from your original code are placed here */
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            color: white;
+            font-size: 1em;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: background 0.3s ease;
+            z-index: 10;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1, .header p {
+            color: #2c3e50;
+        }
+
+        .stats-bar {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+        }
+        
+        .stat-number {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .question-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #3498db;
+            transition: transform 0.3s ease;
+        }
+
+        .question-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .question-category {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #3498db;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #3498db;
+            color: white;
+            border-color: #2980b9;
+        }
+
+        .option.correct {
+            background: #27ae60;
+            color: white;
+            border-color: #229954;
+        }
+
+        .option.incorrect {
+            background: #e74c3c;
+            color: white;
+            border-color: #c0392b;
+        }
+
+        .option-letter {
+            background: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-letter,
+        .option.correct .option-letter,
+        .option.incorrect .option-letter {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .option-text {
+            flex: 1;
+            font-size: 1.1em;
+        }
+
+        .explanation {
+            background: #e8f5e8;
+            border: 1px solid #c3e6c3;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .explanation h4 {
+            color: #27ae60;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #229954);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .progress-bar {
+            background: #ecf0f1;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .result-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .result-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .result-score {
+            font-size: 4em;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 20px;
+        }
+
+        .result-message {
+            font-size: 1.3em;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                min-height: unset;
+            }
+            .left-column {
+                min-height: 200px;
+            }
+            .right-column {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 2em;
+            }
+            .stats-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left-column">
+            <div class="left-column-content">
+                <h1>LankaDrivePrep</h1>
+                <p>Your ultimate guide to passing the Sri Lankan Driving License Theory Exam.</p>
+            </div>
+            <a href="mcq-practice_home.html" class="back-button"> Back to Home</a>
+
+        </div>
+
+        <div class="right-column">
+            <div class="header">
+                <h1>MCQ Practice Test</h1>
+                <p>Sharpen your knowledge with our mock exams.</p>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number" id="currentQuestion">1</div>
+                    <div class="stat-label">Current Question</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalQuestions">25</div>
+                    <div class="stat-label">Total Questions</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="correctAnswers">0</div>
+                    <div class="stat-label">Correct Answers</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="scorePercentage">0%</div>
+                    <div class="stat-label">Score</div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div class="question-container" id="questionContainer">
+                    <div class="question-header">
+                        <div class="question-number" id="questionNumber">Question 1</div>
+                        <div class="question-category" id="questionCategory">Traffic Rules</div>
+                    </div>
+                    
+                    <div class="question-text" id="questionText">
+                        Loading question...
+                    </div>
+                    
+                    <div class="options-container" id="optionsContainer">
+                        </div>
+                    
+                    <div class="explanation" id="explanation">
+                        <h4>📚 Explanation</h4>
+                        <p id="explanationText"></p>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()">← Previous</button>
+                    <button class="btn" id="submitBtn" onclick="submitAnswer()">Submit Answer</button>
+                    <button class="btn btn-secondary" id="nextBtn" onclick="nextQuestion()">Next →</button>
+                    <button class="btn btn-success" id="finishBtn" onclick="finishTest()" style="display: none;">Finish Test</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="result-modal" id="resultModal">
+        <div class="result-content">
+            <div class="result-score" id="finalScore">0%</div>
+            <div class="result-message" id="resultMessage">Great job!</div>
+            <button class="btn" onclick="restartTest()">Try Again</button>
+            <button class="btn btn-secondary" onclick="closeResults()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Your JavaScript code remains the same as it is already well-structured and functional.
+        // It's placed here for completeness but is identical to the original.
+        const questions = [
+            {
+                category: "Traffic Rules",
+                question: "What is the maximum speed limit in urban areas in Sri Lanka?",
+                options: ["40 km/h", "50 km/h", "60 km/h", "70 km/h"],
+                correct: 1,
+                explanation: "The maximum speed limit in urban areas in Sri Lanka is 50 km/h according to the Motor Traffic Act."
+            },
+            {
+                category: "Road Signs",
+                question: "What does a red octagonal sign with white border indicate?",
+                options: ["Give way", "No entry", "Stop", "Speed limit"],
+                correct: 2,
+                explanation: "A red octagonal sign with white border is the international STOP sign, requiring vehicles to come to a complete stop."
+            },
+            {
+                category: "Vehicle Safety",
+                question: "How often should you check your vehicle's tire pressure?",
+                options: ["Once a month", "Once a week", "Every 6 months", "Only when flat"],
+                correct: 0,
+                explanation: "Tire pressure should be checked at least once a month to ensure optimal safety and fuel efficiency."
+            },
+            {
+                category: "Traffic Rules",
+                question: "When must you use your vehicle's headlights?",
+                options: ["Only at night", "During rain and fog", "30 minutes before sunset to 30 minutes after sunrise", "Both B and C"],
+                correct: 3,
+                explanation: "Headlights must be used during poor visibility conditions (rain, fog) and from 30 minutes before sunset to 30 minutes after sunrise."
+            },
+            {
+                category: "Right of Way",
+                question: "At an uncontrolled intersection, who has the right of way?",
+                options: ["The fastest vehicle", "The vehicle on the right", "The vehicle on the left", "The larger vehicle"],
+                correct: 1,
+                explanation: "At uncontrolled intersections, the vehicle on the right has the right of way according to traffic rules."
+            },
+            {
+                category: "Vehicle Documents",
+                question: "Which documents must you carry while driving in Sri Lanka?",
+                options: ["Only driving license", "License and registration", "License, registration, and insurance", "Only insurance"],
+                correct: 2,
+                explanation: "You must carry your driving license, vehicle registration certificate, and valid insurance certificate while driving."
+            },
+            {
+                category: "Traffic Signals",
+                question: "What should you do when approaching a yellow traffic light?",
+                options: ["Speed up to pass", "Stop if it's safe to do so", "Continue at normal speed", "Honk your horn"],
+                correct: 1,
+                explanation: "When approaching a yellow light, you should stop if it's safe to do so. It's a warning that the light is about to turn red."
+            },
+            {
+                category: "Parking Rules",
+                question: "What is the minimum distance you must maintain when parking near a bus stop?",
+                options: ["5 meters", "10 meters", "15 meters", "20 meters"],
+                correct: 2,
+                explanation: "You must maintain a minimum distance of 15 meters when parking near a bus stop to ensure buses can operate safely."
+            },
+            {
+                category: "Overtaking",
+                question: "When is overtaking prohibited?",
+                options: ["On hills", "At intersections", "Near pedestrian crossings", "All of the above"],
+                correct: 3,
+                explanation: "Overtaking is prohibited on hills, at intersections, near pedestrian crossings, and in many other specific situations for safety reasons."
+            },
+            {
+                category: "Alcohol & Driving",
+                question: "What is the legal blood alcohol limit for drivers in Sri Lanka?",
+                options: ["0.08%", "0.05%", "0.03%", "0.00%"],
+                correct: 0,
+                explanation: "The legal blood alcohol limit for drivers in Sri Lanka is 0.08% (80mg per 100ml of blood)."
+            },
+            {
+                category: "Emergency Situations",
+                question: "What should you do if your vehicle breaks down on a highway?",
+                options: ["Leave it where it stops", "Push it to the side", "Turn on hazard lights and move to safety", "Call for help immediately"],
+                correct: 2,
+                explanation: "If your vehicle breaks down, turn on hazard lights, move the vehicle to the side if possible, and ensure your safety first."
+            },
+            {
+                category: "Pedestrian Safety",
+                question: "What should you do when you see a pedestrian at a zebra crossing?",
+                options: ["Sound horn to warn them", "Stop and give way", "Slow down but continue", "Flash headlights"],
+                correct: 1,
+                explanation: "You must stop and give way to pedestrians at zebra crossings. They have the right of way."
+            },
+            {
+                category: "Vehicle Maintenance",
+                question: "How often should you service your vehicle?",
+                options: ["Every 3 months", "Every 6 months", "Every year", "According to manufacturer's recommendations"],
+                correct: 3,
+                explanation: "Vehicle servicing should be done according to the manufacturer's recommendations, typically every 5,000-10,000 km or 6 months."
+            },
+            {
+                category: "School Zones",
+                question: "What is the speed limit in school zones during school hours?",
+                options: ["20 km/h", "30 km/h", "40 km/h", "50 km/h"],
+                correct: 1,
+                explanation: "The speed limit in school zones during school hours is typically 30 km/h to ensure children's safety."
+            },
+            {
+                category: "Traffic Rules",
+                question: "What does a solid white line on the road indicate?",
+                options: ["You can cross it", "No crossing allowed", "Parking zone", "Speed limit zone"],
+                correct: 1,
+                explanation: "A solid white line indicates that crossing is not allowed. It separates traffic lanes where crossing would be dangerous."
+            },
+            {
+                category: "Motorcycle Rules",
+                question: "What safety equipment is mandatory for motorcycle riders?",
+                options: ["Only helmet", "Helmet and gloves", "Helmet and protective clothing", "Helmet, gloves, and boots"],
+                correct: 0,
+                explanation: "A helmet is mandatory for motorcycle riders in Sri Lanka. While other protective gear is recommended, only the helmet is legally required."
+            },
+            {
+                category: "Road Signs",
+                question: "What does a triangular sign with red border indicate?",
+                options: ["Information", "Warning", "Prohibition", "Mandatory"],
+                correct: 1,
+                explanation: "Triangular signs with red borders are warning signs that alert drivers to potential hazards ahead."
+            },
+            {
+                category: "Driving Behavior",
+                question: "What should you do when driving in heavy rain?",
+                options: ["Drive faster to get through it", "Use hazard lights", "Reduce speed and increase following distance", "Stop immediately"],
+                correct: 2,
+                explanation: "In heavy rain, you should reduce speed and increase following distance to maintain control and stopping ability."
+            },
+            {
+                category: "License Requirements",
+                question: "At what age can you obtain a full driving license in Sri Lanka?",
+                options: ["16 years", "17 years", "18 years", "21 years"],
+                correct: 2,
+                explanation: "You can obtain a full driving license in Sri Lanka at 18 years of age after passing both theory and practical tests."
+            },
+            {
+                category: "Traffic Violations",
+                question: "What happens if you drive without a valid license?",
+                options: ["Warning only", "Fine only", "Fine and possible imprisonment", "Vehicle impoundment"],
+                correct: 2,
+                explanation: "Driving without a valid license can result in fines and possible imprisonment according to the Motor Traffic Act."
+            },
+            {
+                category: "Environmental Rules",
+                question: "What should you do to reduce vehicle emissions?",
+                options: ["Drive fast", "Keep engine well-maintained", "Use air conditioning always", "Ignore maintenance"],
+                correct: 1,
+                explanation: "Keeping your engine well-maintained through regular servicing helps reduce harmful emissions and improves fuel efficiency."
+            },
+            {
+                category: "Night Driving",
+                question: "When driving at night, you should:",
+                options: ["Use high beams always", "Reduce speed", "Follow other vehicles closely", "Drive in the center of the road"],
+                correct: 1,
+                explanation: "Night driving requires reduced speed due to decreased visibility and reaction time."
+            },
+            {
+                category: "Emergency Vehicles",
+                question: "What should you do when you hear an emergency vehicle siren?",
+                options: ["Stop immediately", "Speed up", "Pull over to the left and stop", "Continue driving"],
+                correct: 2,
+                explanation: "When you hear an emergency vehicle siren, you should pull over to the left side of the road and stop to allow it to pass."
+            },
+            {
+                category: "Road Courtesy",
+                question: "What is the proper way to change lanes?",
+                options: ["Change quickly", "Signal, check mirrors, and change gradually", "Change without signaling", "Force your way in"],
+                correct: 1,
+                explanation: "The proper way to change lanes is to signal your intention, check mirrors and blind spots, then change gradually when safe."
+            },
+            {
+                category: "Final Question",
+                question: "What is the most important rule for safe driving?",
+                options: ["Drive fast", "Follow traffic rules", "Always be alert and defensive", "Use horn frequently"],
+                correct: 2,
+                explanation: "The most important rule for safe driving is to always be alert and drive defensively, anticipating potential hazards."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let isAnswerSubmitted = false;
+
+        function initializeTest() {
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            isAnswerSubmitted = false;
+            updateDisplay();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestionIndex];
+            
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestionIndex + 1}`;
+            document.getElementById('questionCategory').textContent = question.category;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.onclick = () => selectOption(index);
+                
+                optionElement.innerHTML = `
+                    <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                    <div class="option-text">${option}</div>
+                `;
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            document.getElementById('explanation').classList.remove('show');
+            isAnswerSubmitted = false;
+            
+            updateButtonStates();
+        }
+
+        function selectOption(index) {
+            if (isAnswerSubmitted) return;
+            
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            options[index].classList.add('selected');
+            
+            userAnswers[currentQuestionIndex] = index;
+        }
+
+        function submitAnswer() {
+            if (userAnswers[currentQuestionIndex] === undefined) {
+                alert('Please select an answer before submitting.');
+                return;
+            }
+            
+            const question = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            isAnswerSubmitted = true;
+            
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === userAnswers[currentQuestionIndex]) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            document.getElementById('explanationText').textContent = question.explanation;
+            document.getElementById('explanation').classList.add('show');
+            
+            updateDisplay();
+            updateButtonStates();
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+                updateDisplay();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+                updateDisplay();
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('totalQuestions').textContent = questions.length;
+            
+            const correctCount = userAnswers.filter((answer, index) => 
+                answer === questions[index].correct
+            ).length;
+            
+            document.getElementById('correctAnswers').textContent = correctCount;
+            
+            const percentage = userAnswers.length > 0 ? Math.round((correctCount / userAnswers.length) * 100) : 0;
+            document.getElementById('scorePercentage').textContent = percentage + '%';
+            
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function updateButtonStates() {
+            document.getElementById('prevBtn').style.display = currentQuestionIndex > 0 ? 'inline-block' : 'none';
+            document.getElementById('nextBtn').style.display = 
+                currentQuestionIndex < questions.length - 1 && isAnswerSubmitted ? 'inline-block' : 'none';
+            document.getElementById('finishBtn').style.display = 
+                currentQuestionIndex === questions.length - 1 && isAnswerSubmitted ? 'inline-block' : 'none';
+        }
+
+        function finishTest() {
+            const correctCount = userAnswers.filter((answer, index) => 
+                answer === questions[index].correct
+            ).length;
+            
+            const percentage = Math.round((correctCount / questions.length) * 100);
+            
+            document.getElementById('finalScore').textContent = percentage + '%';
+            
+            let message = '';
+            if (percentage >= 80) {
+                message = '🎉 Excellent! You\'re ready for the real test!';
+            } else if (percentage >= 60) {
+                message = '👍 Good job! Keep practicing to improve your score.';
+            } else {
+                message = '📚 Keep studying! You need more practice before the real test.';
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('resultModal').style.display = 'flex';
+        }
+
+        function restartTest() {
+            document.getElementById('resultModal').style.display = 'none';
+            initializeTest();
+        }
+
+        function closeResults() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+
+        // Initialize the test when the page loads
+        document.addEventListener('DOMContentLoaded', initializeTest);
+    </script>
+</body>
+</html>

@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LankaDrivePrep | Final Mock Exam</title>
+
+  <!-- Bootstrap & Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+
+  <!-- Chart.js for the progress chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* --- CSS Variables for consistent theming --- */
+:root {
+  --primary: #F3BD00;  /* Gold/Yellow */
+  --dark: #0C2B4B;     /* Dark Blue */
+  --light: #f8f9fa;    /* Light Background */
+  --success: #198754;   /* Green for success */
+  --danger: #dc3545;    /* Red for fail */
+  --card-bg: #ffffff;
+  --card-border: #e0e0e0;
+  --text-light: #ffffff;
+  --text-dark: #0C2B4B;
+}
+
+/* Body */
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  background: var(--light);
+  color: var(--text-dark);
+}
+
+/* Navbar */
+.navbar {
+  background-color: var(--dark) !important;
+  padding: 0.8rem 1rem;
+}
+.navbar-brand {
+  color: var(--primary) !important;
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+.navbar .nav-link {
+  color: var(--text-light) !important;
+  margin-left: 1rem;
+  font-size: 0.95rem;
+}
+.navbar .nav-link:hover {
+  color: var(--primary) !important;
+}
+.btn-login {
+  background-color: var(--primary);
+  color: var(--text-light);
+  border-radius: 5px;
+  padding: 0.4rem 1.2rem;
+  font-size: 0.95rem;
+  margin-left: 1rem;
+}
+.btn-login:hover {
+  background-color: #e0aa00;
+  color: var(--text-light);
+}
+
+/* Exam Header */
+.exam-header {
+  background: linear-gradient(to right, #002244, #004488);
+  color: var(--text-light);
+  padding: 2rem;
+  text-align: center;
+}
+.exam-header h1 {
+  font-weight: 700;
+  font-size: 2.2rem;
+  color: var(--primary);
+}
+
+/* Exam Section / Content */
+.exam-section,
+.exam-content {
+  max-width: 1000px;
+  margin: 2rem auto;
+  background: var(--card-bg);
+  box-shadow: 0 0 20px rgba(0,0,0,0.1);
+  padding: 2rem;
+  border-radius: 10px;
+}
+
+/* Timer */
+.timer-display {
+  text-align: right;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #d9534f;
+  margin-bottom: 1rem;
+}
+
+/* Questions */
+.question, .question-card {
+  margin-bottom: 1.5rem;
+}
+.question h5 {
+  margin-bottom: 1rem;
+  color: var(--dark);
+  font-size: 1rem;
+}
+
+/* Options */
+.options label {
+  display: block;
+  background: #f1f1f1;
+  border: 1px solid #ccc;
+  padding: 0.5rem;
+  border-radius: 5px;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.options input[type='radio'] { display: none; }
+.options input[type='radio']:checked + label {
+  background-color: var(--primary);
+  color: var(--text-light);
+  font-weight: 500;
+}
+
+/* Buttons */
+.submit-btn,
+.btn-submit {
+  display: block;
+  width: 100%;
+  margin-top: 2rem;
+  background: var(--primary);
+  border: none;
+  color: var(--text-light);
+  padding: 1rem;
+  font-size: 1.1rem;
+  border-radius: 6px;
+}
+.submit-btn:hover,
+.btn-submit:hover {
+  background: #e0aa00;
+}
+
+/* Cards */
+.rules-card,
+.progress-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid var(--card-border);
+  margin-bottom: 2rem;
+}
+
+/* Results */
+.results-card {
+  border-left: 6px solid var(--primary);
+  background: #fff9e6;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  margin-top: 1.25rem;
+  display: none;
+}
+.results-card.fail {
+  border-left-color: var(--danger);
+  background: #fff0f0;
+}
+.results-card h4 { margin: 0 0 0.25rem 0; }
+
+/* Feedback Highlighting */
+.answer-correct { background: #fff9e6; border-radius: 6px; }
+.answer-wrong   { background: #fff0f0; border-radius: 6px; }
+
+/* Progress Tracker */
+.progress-bar-container {
+  background-color: #e0e0e0;
+  border-radius: 10px;
+  height: 25px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.progress-bar {
+  background-color: var(--primary);
+  height: 100%;
+  text-align: center;
+  line-height: 25px;
+  color: var(--text-light);
+  transition: width 0.5s ease-in-out;
+}
+.progress-label {
+  font-weight: 600;
+  margin-top: 1rem;
+}
+
+/* Footer */
+footer {
+  background: #092139;
+  color: var(--text-light);
+  text-align: center;
+  padding: 1.5rem 1rem;
+  margin-top: 3rem;
+  font-size: 0.9rem;
+}
+</style>
+
+
+</head>
+<body>
+
+<!-- Firebase Imports -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  // Global variables provided by the Canvas environment
+  const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+  const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+  const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+  let db = null;
+  let auth = null;
+  let userId = null;
+  let chartInstance = null;
+  
+  // Initialize Firebase and set up a listener for authentication state
+  async function initFirebase() {
+    try {
+      if (Object.keys(firebaseConfig).length > 0) {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+        console.log('Firebase initialized.');
+
+        onAuthStateChanged(auth, async (user) => {
+          if (user) {
+            userId = user.uid;
+            console.log('User authenticated:', userId);
+            loadProgress();
+          } else {
+            console.log('No user authenticated, signing in anonymously...');
+            try {
+              if (initialAuthToken) {
+                await signInWithCustomToken(auth, initialAuthToken);
+              } else {
+                await signInAnonymously(auth);
+              }
+            } catch (error) {
+              console.error('Anonymous sign-in failed:', error);
+              // Fallback to a random ID if authentication fails completely
+              userId = crypto.randomUUID();
+              loadProgress();
+            }
+          }
+        });
+      } else {
+        console.error('Firebase config is not available. Running in a limited mode.');
+        // If Firebase isn't available, we still need a user ID for local storage fallback
+        userId = crypto.randomUUID();
+        loadProgress();
+      }
+    } catch (e) {
+      console.error('Firebase initialization failed:', e);
+      userId = crypto.randomUUID();
+      loadProgress();
+    }
+  }
+
+  // Load progress data from Firestore or localStorage
+  async function loadProgress() {
+    if (!userId) {
+      console.error('User ID not available, cannot load progress.');
+      return;
+    }
+    console.log('Attempting to load progress for user:', userId);
+
+    let progressData = {
+      progress: 0,
+      scores: []
+    };
+
+    if (db) {
+      try {
+        // Use a public collection for progress data
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'user_progress', userId);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+          progressData = docSnap.data();
+          console.log('Progress data loaded from Firestore:', progressData);
+        } else {
+          console.log('No progress data found in Firestore.');
+        }
+      } catch (e) {
+        console.error('Error loading progress from Firestore:', e);
+      }
+    } else {
+      console.warn('Firestore not initialized, loading progress from localStorage.');
+      const storedData = localStorage.getItem(`lankadriveprep_progress_${userId}`);
+      if (storedData) {
+        progressData = JSON.parse(storedData);
+        console.log('Progress data loaded from localStorage:', progressData);
+      }
+    }
+
+    updateProgressUI(progressData.progress, progressData.scores);
+  }
+
+  // Save progress data to Firestore or localStorage
+  async function saveProgress(newScore) {
+    if (!userId) {
+      console.error('User ID not available, cannot save progress.');
+      return;
+    }
+    console.log('Attempting to save new score:', newScore, 'for user:', userId);
+
+    let progressData = {
+      progress: 0,
+      scores: []
+    };
+
+    // Load existing data first
+    if (db) {
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'user_progress', userId);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          progressData = docSnap.data();
+        }
+      } catch (e) {
+        console.error('Error loading existing progress for saving:', e);
+      }
+    } else {
+      const storedData = localStorage.getItem(`lankadriveprep_progress_${userId}`);
+      if (storedData) {
+        progressData = JSON.parse(storedData);
+      }
+    }
+
+    // Update the scores array, keeping only the last 5 scores
+    progressData.scores.push(newScore);
+    if (progressData.scores.length > 5) {
+      progressData.scores = progressData.scores.slice(-5);
+    }
+    
+    // Calculate new overall progress (e.g., average of all scores)
+    const totalScore = progressData.scores.reduce((sum, score) => sum + score, 0);
+    const averageScore = progressData.scores.length > 0 ? (totalScore / progressData.scores.length) : 0;
+    progressData.progress = Math.round((averageScore / 40) * 100); // 40 is max score for light vehicles
+
+    console.log('New progress data:', progressData);
+
+    // Save the updated data
+    if (db) {
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'user_progress', userId);
+        await setDoc(docRef, progressData, { merge: true });
+        console.log('Progress saved to Firestore successfully.');
+      } catch (e) {
+        console.error('Error saving progress to Firestore:', e);
+      }
+    } else {
+      localStorage.setItem(`lankadriveprep_progress_${userId}`, JSON.stringify(progressData));
+      console.warn('Firestore not initialized, progress saved to localStorage.');
+    }
+
+    updateProgressUI(progressData.progress, progressData.scores);
+  }
+
+  // Update the progress bar and chart UI
+  function updateProgressUI(progress, scores) {
+    const progressText = document.getElementById('progressText');
+    const progressBar = document.getElementById('progressBar');
+    const chartCanvas = document.getElementById('progressChart');
+    const passMarkLine = document.getElementById('passMarkLine');
+
+    // Update progress bar
+    progressText.textContent = `${progress}%`
+    progressBar.style.width = `${progress}%`;
+
+    // Update the pass/fail message based on the overall progress
+    if (progress >= 75) { // 30/40 = 75%
+      passMarkLine.innerHTML = `<span class="badge bg-success">You are on track to pass!</span>`;
+    } else {
+      passMarkLine.innerHTML = `<span class="badge bg-danger">Keep studying! You need at least 75% to pass.</span>`;
+    }
+
+    // Update the chart
+    if (chartInstance) {
+      chartInstance.destroy(); // Destroy old chart to prevent duplicates
+    }
+
+    chartInstance = new Chart(chartCanvas, {
+      type: 'bar',
+      data: {
+        labels: scores.map((_, i) => `Exam ${i + 1}`),
+        datasets: [{
+          label: 'Your Score (Light Vehicles)',
+          data: scores,
+          backgroundColor: scores.map(s => s >= 30 ? varFromCss('--accent-green') : varFromCss('--danger')),
+          borderColor: scores.map(s => s >= 30 ? '#1e8449' : '#b02a37'),
+          borderWidth: 1,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 40,
+            ticks: {
+              stepSize: 5,
+            },
+            title: {
+              display: true,
+              text: 'Score out of 40'
+            }
+          },
+          x: {
+            title: {
+              display: true,
+              text: 'Past Exams'
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: false,
+          },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return `Score: ${context.raw} / 40`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Helper function to get CSS variable values
+  function varFromCss(varName) {
+    return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  }
+
+  // Attach functions to the global scope for use in the body's script block
+  window.initFirebase = initFirebase;
+  window.saveProgress = saveProgress;
+</script>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+  <div class="container-fluid d-flex justify-content-between">
+    <a class="navbar-brand fw-bold" href="index.html">LankaDrivePrep</a>
+    <a class="btn btn-primary px-4" href="index.html">Go to Home</a>
+  </div>
+</nav>
+
+  <!-- Header -->
+  <div class="exam-header">
+    <h1>Final Mock Exam Paper</h1>
+    <p class="lead mb-0">Test your knowledge for the Sri Lankan Driving License Theory Exam.</p>
+  </div>
+
+  <!-- Content -->
+  <div class="container exam-content">
+
+    <!-- Progress Tracker Section -->
+    <div class="progress-card">
+      <h2 class="mb-3">My Progress Tracker </h2>
+      <p>Your progress is measured by the average score of your last five attempts on the light vehicle section (Questions 1-40).</p>
+      
+      <div class="progress-label d-flex justify-content-between">
+        <span>Current Progress:</span>
+        <span id="progressText">0%</span>
+      </div>
+      <div class="progress-bar-container">
+        <div id="progressBar" class="progress-bar" style="width: 0%;"></div>
+      </div>
+      <p id="passMarkLine" class="text-center mt-2"></p>
+
+      <div class="progress-chart-container mt-4">
+        <canvas id="progressChart"></canvas>
+      </div>
+      <p class="text-center note mt-3">Your score is updated after you submit the exam. Keep practicing to improve your progress!</p>
+    </div>
+
+    <hr/>
+    <h2 class="mb-3">Exam Rules and Requirements </h2>
+    <div class="rules-card">
+      <p class="mb-2">This mock exam simulates the official computerized test. Please read the rules before you begin.</p>
+      <ul>
+        <li><i class="fas fa-question-circle me-2"></i>
+          <strong>Total Questions:</strong> The exam paper consists of <strong>45</strong> short, multiple-choice questions.</li>
+        <li><i class="fas fa-car-side me-2"></i>
+          <strong>Passing Requirement for Light Vehicles:</strong> Of the first <strong>40</strong> questions, you must get at least <strong>30 correct</strong> to pass.</li>
+        <li><i class="fas fa-laptop me-2"></i>
+          <strong>Computerized Exam:</strong> The real test is computerized and provides instant results. This mock gives instant scoring.</li>
+        <li><i class="fas fa-book me-2"></i>
+          <strong>Study Material:</strong> Questions are based on the official Sri Lankan <strong>Highway Code booklet</strong>. Study the latest edition in <strong>Sinhala</strong>, <strong>Tamil</strong>, or <strong>English</strong>.</li>
+      </ul>
+    </div>
+
+    <hr/>
+    <p class="text-center fw-semibold note">(This is a simulated exam. For official preparation, always refer to the latest Sri Lankan Highway Code booklet.)</p>
+    <hr/>
+
+    <!-- Results -->
+    <div id="results" class="results-card" role="status" aria-live="polite"></div>
+
+    <!-- Form -->
+    <form id="mockExamForm" novalidate>
+
+      <!-- ===== QUESTIONS (1–50) ===== -->
+      <div class="question-card" id="q1">
+        <p>1. What is the minimum age to apply for a light vehicle driving license in Sri Lanka?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q1" id="q1_a" value="a"/><label class="form-check-label" for="q1_a">16 years</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q1" id="q1_b" value="b"/><label class="form-check-label" for="q1_b">18 years</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q1" id="q1_c" value="c"/><label class="form-check-label" for="q1_c">21 years</label></div>
+      </div>
+
+      <div class="question-card" id="q2">
+        <p>2. What does a triangular sign with a red border and a 'T' junction symbol on a main road indicate?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q2" id="q2_a" value="a"/><label class="form-check-label" for="q2_a">No entry</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q2" id="q2_b" value="b"/><label class="form-check-label" for="q2_b">Intersection ahead</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q2" id="q2_c" value="c"/><label class="form-check-label" for="q2_c">T-junction ahead</label></div>
+      </div>
+
+      <div class="question-card" id="q3">
+        <p>3. What does a continuous yellow line on the road mean?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q3" id="q3_a" value="a"/><label class="form-check-label" for="q3_a">No overtaking is allowed.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q3" id="q3_b" value="b"/><label class="form-check-label" for="q3_b">Overtaking is allowed with caution.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q3" id="q3_c" value="c"/><label class="form-check-label" for="q3_c">Parking is allowed on the side of the road.</label></div>
+      </div>
+
+      <div class="question-card" id="q4">
+        <p>4. What is the main purpose of wearing a seatbelt?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q4" id="q4_a" value="a"/><label class="form-check-label" for="q4_a">To prevent passengers from falling out of the car.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q4" id="q4_b" value="b"/><label class="form-check-label" for="q4_b">To improve the car's fuel efficiency.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q4" id="q4_c" value="c"/><label class="form-check-label" for="q4_c">To minimize injury in the event of a collision.</label></div>
+      </div>
+
+      <div class="question-card" id="q5">
+        <p>5. What does the police officer's hand signal for "stop" look like?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q5" id="q5_a" value="a"/><label class="form-check-label" for="q5_a">Arm extended to the side.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q5" id="q5_b" value="b"/><label class="form-check-label" for="q5_b">Arm extended straight up.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q5" id="q5_c" value="c"/><label class="form-check-label" for="q5_c">Arm extended forward with the palm facing towards you.</label></div>
+      </div>
+
+      <div class="question-card" id="q6">
+        <p>6. What is the purpose of the engine's oil?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q6" id="q6_a" value="a"/><label class="form-check-label" for="q6_a">To cool the engine.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q6" id="q6_b" value="b"/><label class="form-check-label" for="q6_b">To lubricate moving parts and reduce friction.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q6" id="q6_c" value="c"/><label class="form-check-label" for="q6_c">To increase the engine's horsepower.</label></div>
+      </div>
+
+      <div class="question-card" id="q7">
+        <p>7. When should you use your vehicle's headlights?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q7" id="q7_a" value="a"/><label class="form-check-label" for="q7_a">Only at night.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q7" id="q7_b" value="b"/><label class="form-check-label" for="q7_b">At night and in poor visibility conditions (e.g., fog or heavy rain).</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q7" id="q7_c" value="c"/><label class="form-check-label" for="q7_c">When approaching an intersection.</label></div>
+      </div>
+
+      <div class="question-card" id="q8">
+        <p>8. What is the legal blood alcohol content (BAC) limit for drivers in Sri Lanka?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q8" id="q8_a" value="a"/><label class="form-check-label" for="q8_a">0.08%</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q8" id="q8_b" value="b"/><label class="form-check-label" for="q8_b">0.05%</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q8" id="q8_c" value="c"/><label class="form-check-label" for="q8_c">0.00% (zero tolerance)</label></div>
+      </div>
+
+      <div class="question-card" id="q9">
+        <p>9. What should you do when you hear a siren from an emergency vehicle?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q9" id="q9_a" value="a"/><label class="form-check-label" for="q9_a">Increase speed to get out of the way quickly.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q9" id="q9_b" value="b"/><label class="form-check-label" for="q9_b">Pull over to the side of the road and stop, if safe to do so.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q9" id="q9_c" value="c"/><label class="form-check-label" for="q9_c">Continue driving at a normal speed.</label></div>
+      </div>
+
+      <div class="question-card" id="q10">
+        <p>10. What does a double yellow line painted in the middle of a road signify?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q10" id="q10_a" value="a"/><label class="form-check-label" for="q10_a">Parking is allowed on both sides.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q10" id="q10_b" value="b"/><label class="form-check-label" for="q10_b">Overtaking is not allowed in either direction.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q10" id="q10_c" value="c"/><label class="form-check-label" for="q10_c">You may cross the line to make a U-turn.</label></div>
+      </div>
+
+      <div class="question-card" id="q11">
+        <p>11. What is the purpose of a traffic roundabout?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q11" id="q11_a" value="a"/><label class="form-check-label" for="q11_a">To increase vehicle speed.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q11" id="q11_b" value="b"/><label class="form-check-label" for="q11_b">To control and manage traffic flow at an intersection.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q11" id="q11_c" value="c"/><label class="form-check-label" for="q11_c">To serve as a designated parking area.</label></div>
+      </div>
+
+      <div class="question-card" id="q12">
+        <p>12. How should you adjust your driving during heavy rain?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q12" id="q12_a" value="a"/><label class="form-check-label" for="q12_a">Increase speed to get through the rain faster.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q12" id="q12_b" value="b"/><label class="form-check-label" for="q12_b">Drive with normal headlights and maintain usual speed.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q12" id="q12_c" value="c"/><label class="form-check-label" for="q12_c">Reduce speed, increase following distance, and use low-beam headlights.</label></div>
+      </div>
+
+      <div class="question-card" id="q13">
+        <p>13. When are you required to have a valid insurance certificate?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q13" id="q13_a" value="a"/><label class="form-check-label" for="q13_a">Only when travelling long distances.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q13" id="q13_b" value="b"/><label class="form-check-label" for="q13_b">Only for new vehicles.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q13" id="q13_c" value="c"/><label class="form-check-label" for="q13_c">At all times while on a public road.</label></div>
+      </div>
+
+      <div class="question-card" id="q14">
+        <p>14. What does a flashing amber traffic light indicate?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q14" id="q14_a" value="a"/><label class="form-check-label" for="q14_a">Stop immediately.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q14" id="q14_b" value="b"/><label class="form-check-label" for="q14_b">The traffic lights are out of order; proceed with caution.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q14" id="q14_c" value="c"/><label class="form-check-label" for="q14_c">Prepare to stop.</label></div>
+      </div>
+
+      <div class="question-card" id="q15">
+        <p>15. What is the maximum speed limit on an expressway for a car?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q15" id="q15_a" value="a"/><label class="form-check-label" for="q15_a">80 km/h</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q15" id="q15_b" value="b"/><label class="form-check-label" for="q15_b">100 km/h</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q15" id="q15_c" value="c"/><label class="form-check-label" for="q15_c">120 km/h</label></div>
+      </div>
+
+      <div class="question-card" id="q16">
+        <p>16. When should you check your vehicle's tire pressure?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q16" id="q16_a" value="a"/><label class="form-check-label" for="q16_a">After a long drive when the tires are warm.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q16" id="q16_b" value="b"/><label class="form-check-label" for="q16_b">When the tires are cold, before starting a journey.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q16" id="q16_c" value="c"/><label class="form-check-label" for="q16_c">Only when a warning light comes on.</label></div>
+      </div>
+
+      <div class="question-card" id="q17">
+        <p>17. What is the correct procedure for stopping at a red traffic light?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q17" id="q17_a" value="a"/><label class="form-check-label" for="q17_a">Stop only if there is crossing traffic.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q17" id="q17_b" value="b"/><label class="form-check-label" for="q17_b">Slow down and proceed if the intersection is clear.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q17" id="q17_c" value="c"/><label class="form-check-label" for="q17_c">Stop before the white stop line and wait for a green light.</label></div>
+      </div>
+
+      <div class="question-card" id="q18">
+        <p>18. What does a sign with a red circle and a horizontal white bar mean?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q18" id="q18_a" value="a"/><label class="form-check-label" for="q18_a">Stop</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q18" id="q18_b" value="b"/><label class="form-check-label" for="q18_b">No entry for all vehicles</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q18" id="q18_c" value="c"/><label class="form-check-label" for="q18_c">No parking</label></div>
+      </div>
+
+      <div class="question-card" id="q19">
+        <p>19. What is the main purpose of a 'Pedestrian Crossing' sign?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q19" id="q19_a" value="a"/><label class="form-check-label" for="q19_a">To warn drivers of a nearby bus stop.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q19" id="q19_b" value="b"/><label class="form-check-label" for="q19_b">To indicate a designated area for pedestrians to cross the road.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q19" id="q19_c" value="c"/><label class="form-check-label" for="q19_c">To prohibit pedestrians from crossing the road.</label></div>
+      </div>
+
+      <div class="question-card" id="q20">
+        <p>20. What does a sign with a red circle and a number '50' inside mean?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q20" id="q20_a" value="a"/><label class="form-check-label" for="q20_a">Speed limit is 50 km/h.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q20" id="q20_b" value="b"/><label class="form-check-label" for="q20_b">Recommended speed is 50 km/h.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q20" id="q20_c" value="c"/><label class="form-check-label" for="q20_c">No entry for vehicles exceeding 50 tons.</label></div>
+      </div>
+
+      <div class="question-card" id="q21">
+        <p>21. What should you do if your vehicle's tire blows out while you are driving?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q21" id="q21_a" value="a"/><label class="form-check-label" for="q21_a">Brake hard and stop the vehicle as quickly as possible.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q21" id="q21_b" value="b"/><label class="form-check-label" for="q21_b">Hold the steering wheel firmly, ease off the accelerator, and steer to a safe location.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q21" id="q21_c" value="c"/><label class="form-check-label" for="q21_c">Accelerate to maintain control of the vehicle.</label></div>
+      </div>
+
+      <div class="question-card" id="q22">
+        <p>22. What does a blue circular sign with a white arrow pointing straight ahead indicate?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q22" id="q22_a" value="a"/><label class="form-check-label" for="q22_a">One-way street.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q22" id="q22_b" value="b"/><label class="form-check-label" for="q22_b">Keep straight.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q22" id="q22_c" value="c"/><label class="form-check-label" for="q22_c">No entry.</label></div>
+      </div>
+
+      <div class="question-card" id="q23">
+        <p>23. What is the primary purpose of a 'No U-turn' sign?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q23" id="q23_a" value="a"/><label class="form-check-label" for="q23_a">To indicate a safe place to make a U-turn.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q23" id="q23_b" value="b"/><label class="form-check-label" for="q23_b">To prohibit drivers from making a U-turn at that location.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q23" id="q23_c" value="c"/><label class="form-check-label" for="q23_c">To warn of a sharp curve ahead.</label></div>
+      </div>
+
+      <div class="question-card" id="q24">
+        <p>24. In what situation should you use your vehicle's hazard lights?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q24" id="q24_a" value="a"/><label class="form-check-label" for="q24_a">When you are parked illegally.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q24" id="q24_b" value="b"/><label class="form-check-label" for="q24_b">When you are driving in a fast lane.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q24" id="q24_c" value="c"/><label class="form-check-label" for="q24_c">When your vehicle is stationary and causing an obstruction or is a hazard to other traffic.</label></div>
+      </div>
+
+      <div class="question-card" id="q25">
+        <p>25. What is the meaning of a yellow and black striped 'road hump' sign?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q25" id="q25_a" value="a"/><label class="form-check-label" for="q25_a">Uneven road ahead.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q25" id="q25_b" value="b"/><label class="form-check-label" for="q25_b">Speed limit 25 km/h.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q25" id="q25_c" value="c"/><label class="form-check-label" for="q25_c">Road hump ahead.</label></div>
+      </div>
+
+      <div class="question-card" id="q26">
+        <p>26. What should you do when you see a 'Give Way' sign?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q26" id="q26_a" value="a"/><label class="form-check-label" for="q26_a">Slow down and be prepared to stop to give way to traffic on the main road.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q26" id="q26_b" value="b"/><label class="form-check-label" for="q26_b">Proceed without stopping.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q26" id="q26_c" value="c"/><label class="form-check-label" for="q26_c">Stop and wait for the signal to proceed.</label></div>
+      </div>
+
+      <div class="question-card" id="q27">
+        <p>27. What is the primary purpose of a vehicle's mirrors?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q27" id="q27_a" value="a"/><label class="form-check-label" for="q27_a">To check your hair.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q27" id="q27_b" value="b"/><label class="form-check-label" for="q27_b">To see traffic behind and to the sides of your vehicle.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q27" id="q27_c" value="c"/><label class="form-check-label" for="q27_c">To check for obstacles in front of the vehicle.</label></div>
+      </div>
+
+      <div class="question-card" id="q28">
+        <p>28. What should you do if a traffic light is not working at an intersection?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q28" id="q28_a" value="a"/><label class="form-check-label" for="q28_a">Proceed through the intersection as if you have the right of way.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q28" id="q28_b" value="b"/><label class="form-check-label" for="q28_b">Treat the intersection as an uncontrolled junction and give way to traffic from your right.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q28" id="q28_c" value="c"/><label class="form-check-label" for="q28_c">Wait for a police officer to direct traffic.</label></div>
+      </div>
+
+      <div class="question-card" id="q29">
+        <p>29. What is the purpose of a 'Stop' sign?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q29" id="q29_a" value="a"/><label class="form-check-label" for="q29_a">To slow down and proceed with caution.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q29" id="q29_b" value="b"/><label class="form-check-label" for="q29_b">To come to a complete halt before the stop line, and proceed when the road is clear.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q29" id="q29_c" value="c"/><label class="form-check-label" for="q29_c">To stop only if there is a police officer present.</label></div>
+      </div>
+
+      <div class="question-card" id="q30">
+        <p>30. When are you allowed to use the horn of your vehicle?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q30" id="q30_a" value="a"/><label class="form-check-label" for="q30_a">To greet a friend.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q30" id="q30_b" value="b"/><label class="form-check-label" for="q30_b">To signal your intention to overtake another vehicle.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q30" id="q30_c" value="c"/><label class="form-check-label" for="q30_c">To warn other road users of your presence or to avoid danger.</label></div>
+      </div>
+
+      <div class="question-card" id="q31">
+        <p>31. What does a sign with a red triangle and a symbol of two children running indicate?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q31" id="q31_a" value="a"/><label class="form-check-label" for="q31_a">Playground ahead.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q31" id="q31_b" value="b"/><label class="form-check-label" for="q31_b">School children ahead.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q31" id="q31_c" value="c"/><label class="form-check-label" for="q31_c">Speed limit 20 km/h.</label></div>
+      </div>
+
+      <div class="question-card" id="q32">
+        <p>32. What is the correct procedure for overtaking another vehicle?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q32" id="q32_a" value="a"/><label class="form-check-label" for="q32_a">Overtake from the right side of the vehicle in front.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q32" id="q32_b" value="b"/><label class="form-check-label" for="q32_b">Overtake from the left side of the vehicle in front.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q32" id="q32_c" value="c"/><label class="form-check-label" for="q32_c">Overtake from the right side, but only when it is safe to do so and the road is clear.</label></div>
+      </div>
+
+      <div class="question-card" id="q33">
+        <p>33. What is the purpose of a vehicle's brake lights?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q33" id="q33_a" value="a"/><label class="form-check-label" for="q33_a">To illuminate the road ahead.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q33" id="q33_b" value="b"/><label class="form-check-label" for="q33_b">To signal your intention to stop or slow down to vehicles behind you.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q33" id="q33_c" value="c"/><label class="form-check-label" for="q33_c">To indicate a turn.</label></div>
+      </div>
+
+      <div class="question-card" id="q34">
+        <p>34. What does a sign showing a red circle with a black diagonal line through it mean?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q34" id="q34_a" value="a"/><label class="form-check-label" for="q34_a">No overtaking is allowed.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q34" id="q34_b" value="b"/><label class="form-check-label" for="q34_b">End of all restrictions.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q34" id="q34_c" value="c"/><label class="form-check-label" for="q34_c">No entry for vehicles.</label></div>
+      </div>
+
+      <div class="question-card" id="q35">
+        <p>35. What is the correct way to handle a vehicle skidding on a slippery road?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q35" id="q35_a" value="a"/><label class="form-check-label" for="q35_a">Brake hard and steer in the opposite direction of the skid.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q35" id="q35_b" value="b"/><label class="form-check-label" for="q35_b">Steer into the direction of the skid and ease off the accelerator.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q35" id="q35_c" value="c"/><label class="form-check-label" for="q35_c">Maintain your speed and keep the steering wheel straight.</label></div>
+      </div>
+
+      <div class="question-card" id="q36">
+        <p>36. What is the purpose of a pedestrian overhead bridge?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q36" id="q36_a" value="a"/><label class="form-check-label" for="q36_a">To allow vehicles to pass underneath.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q36" id="q36_b" value="b"/><label class="form-check-label" for="q36_b">To provide a safe and separate crossing path for pedestrians over a busy road.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q36" id="q36_c" value="c"/><label class="form-check-label" for="q36_c">To indicate a place where vehicles can turn around.</label></div>
+      </div>
+
+      <div class="question-card" id="q37">
+        <p>37. What should you do when you see an 'Animals on Road' sign?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q37" id="q37_a" value="a"/><label class="form-check-label" for="q37_a">Speed up to pass the area quickly.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q37" id="q37_b" value="b"/><label class="form-check-label" for="q37_b">Sound your horn continuously to scare the animals away.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q37" id="q37_c" value="c"/><label class="form-check-label" for="q37_c">Slow down and be prepared for animals to be on the road.</label></div>
+      </div>
+
+      <div class="question-card" id="q38">
+        <p>38. What is the purpose of a red traffic light?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q38" id="q38_a" value="a"/><label class="form-check-label" for="q38_a">To indicate that you can proceed if the intersection is clear.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q38" id="q38_b" value="b"/><label class="form-check-label" for="q38_b">To require a full stop before the stop line.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q38" id="q38_c" value="c"/><label class="form-check-label" for="q38_c">To indicate a temporary stop.</label></div>
+      </div>
+
+      <div class="question-card" id="q39">
+        <p>39. When should you use your vehicle's parking lights?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q39" id="q39_a" value="a"/><label class="form-check-label" for="q39_a">When driving in a residential area.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q39" id="q39_b" value="b"/><label class="form-check-label" for="q39_b">When the vehicle is parked on a road where street lights are poor or absent.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q39" id="q39_c" value="c"/><label class="form-check-label" for="q39_c">When driving in fog.</label></div>
+      </div>
+
+      <div class="question-card" id="q40">
+        <p>40. What does a triangular sign with a red border and a bicycle symbol indicate?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q40" id="q40_a" value="a"/><label class="form-check-label" for="q40_a">Bicycles are prohibited.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q40" id="q40_b" value="b"/><label class="form-check-label" for="q40_b">Bicycle lane ahead.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q40" id="q40_c" value="c"/><label class="form-check-label" for="q40_c">Bicycle crossing or bicycles may be on the road ahead.</label></div>
+      </div>
+      
+      <div class="question-card" id="q41">
+        <p>41. What is the purpose of a road's white dashed line markings?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q41" id="q41_a" value="a"/><label class="form-check-label" for="q41_a">They divide lanes and indicate that overtaking is allowed when safe.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q41" id="q41_b" value="b"/><label class="form-check-label" for="q41_b">They indicate a no-overtaking zone.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q41" id="q41_c" value="c"/><label class="form-check-label" for="q41_c">They indicate a pedestrian crossing.</label></div>
+      </div>
+
+      <div class="question-card" id="q42">
+        <p>42. What does a road sign with a red triangle and a symbol of a winding road indicate?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q42" id="q42_a" value="a"/><label class="form-check-label" for="q42_a">No entry for large vehicles.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q42" id="q42_b" value="b"/><label class="form-check-label" for="q42_b">Road is closed.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q42" id="q42_c" value="c"/><label class="form-check-label" for="q42_c">Winding road ahead.</label></div>
+      </div>
+
+      <div class="question-card" id="q43">
+        <p>43. What is the main function of a vehicle's radiator?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q43" id="q43_a" value="a"/><label class="form-check-label" for="q43_a">To store fuel for the engine.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q43" id="q43_b" value="b"/><label class="form-check-label" for="q43_b">To cool the engine by circulating coolant.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q43" id="q43_c" value="c"/><label class="form-check-label" for="q43_c">To filter air before it enters the engine.</label></div>
+      </div>
+
+      <div class="question-card" id="q44">
+        <p>44. When you approach a railway crossing, what should you do?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q44" id="q44_a" value="a"/><label class="form-check-label" for="q44_a">Speed up and cross as quickly as possible.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q44" id="q44_b" value="b"/><label class="form-check-label" for="q44_b">Stop, look and listen for an approaching train before crossing.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q44" id="q44_c" value="c"/><label class="form-check-label" for="q44_c">Wait for a signal from the railway attendant.</label></div>
+      </div>
+
+<div class="question-card" id="q45">
+        <p>45. What does the "Give Way" sign look like?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q45" id="q45_a" value="a"/><label class="form-check-label" for="q45_a">A red and white inverted triangle.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q45" id="q45_b" value="b"/><label class="form-check-label" for="q45_b">A red octagon.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q45" id="q45_c" value="c"/><label class="form-check-label" for="q45_c">A yellow diamond with a black border.</label></div>
+      </div>
+
+      <div class="question-card" id="q46">
+        <p>46. How should you safely park on a hill facing uphill with a curb?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q46" id="q46_a" value="a"/><label class="form-check-label" for="q46_a">Turn the wheels away from the curb.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q46" id="q46_b" value="b"/><label class="form-check-label" for="q46_b">Turn the wheels towards the curb.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q46" id="q46_c" value="c"/><label class="form-check-label" for="q46_c">Keep the wheels straight.</label></div>
+      </div>
+
+      <div class="question-card" id="q47">
+        <p>47. When are you most likely to encounter "black ice"?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q47" id="q47_a" value="a"/><label class="form-check-label" for="q47_a">During a heavy rainstorm.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q47" id="q47_b" value="b"/><label class="form-check-label" for="q47_b">On sunny days.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q47" id="q47_c" value="c"/><label class="form-check-label" for="q47_c">When temperatures are at or below freezing.</label></div>
+      </div>
+
+      <div class="question-card" id="q48">
+        <p>48. What is the meaning of a 'No Entry' sign?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q48" id="q48_a" value="a"/><label class="form-check-label" for="q48_a">Vehicles are not allowed to enter this road from this direction.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q48" id="q48_b" value="b"/><label class="form-check-label" for="q48_b">No parking is allowed.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q48" id="q48_c" value="c"/><label class="form-check-label" for="q48_c">This is a one-way street.</label></div>
+      </div>
+
+      <div class="question-card" id="q49">
+        <p>49. When is it permissible to use your vehicle's high beams?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q49" id="q49_a" value="a"/><label class="form-check-label" for="q49_a">In well-lit areas with oncoming traffic.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q49" id="q49_b" value="b"/><label class="form-check-label" for="q49_b">When following another vehicle closely.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q49" id="q49_c" value="c"/><label class="form-check-label" for="q49_c">On unlit roads with no oncoming traffic or vehicles ahead of you.</label></div>
+      </div>
+
+      <div class="question-card" id="q50">
+        <p>50. What is a "give way" sign used for?</p>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q50" id="q50_a" value="a"/><label class="form-check-label" for="q50_a">To warn of an upcoming stop sign.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q50" id="q50_b" value="b"/><label class="form-check-label" for="q50_b">To indicate that you must slow down and be prepared to stop to let other traffic pass.</label></div>
+        <div class="form-check"><input class="form-check-input" type="radio" name="q50" id="q50_c" value="c"/><label class="form-check-label" for="q50_c">To indicate that you have the right-of-way.</label></div>
+      </div>
+
+      <div class="text-center mt-4">
+        <button id="submitBtn" class="btn btn-submit" type="submit">Submit Exam</button>
+      </div>
+
+    </form>
+
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    &copy; 2024 LankaDrivePrep. All rights reserved.
+  </footer>
+
+  <script type="module">
+    // Make sure the DOM is loaded before running the script
+    window.addEventListener('load', async () => {
+      // Initialize Firebase and load user data first
+      await initFirebase();
+    });
+
+    const ANSWER_KEY = {
+      0: 'b', 1: 'c', 2: 'a', 3: 'c', 4: 'c',
+      5: 'b', 6: 'b', 7: 'a', 8: 'b', 9: 'c',
+      10: 'b', 11: 'c', 12: 'c', 13: 'b', 14: 'b',
+      15: 'c', 16: 'c', 17: 'b', 18: 'b', 19: 'a',
+      20: 'b', 21: 'c', 22: 'b', 23: 'c', 24: 'a',
+      25: 'b', 26: 'b', 27: 'a', 28: 'b', 29: 'c',
+      30: 'b', 31: 'c', 32: 'c', 33: 'b', 34: 'c',
+      35: 'b', 36: 'c', 37: 'b', 38: 'b', 39: 'b',
+      40: 'b', 41: 'c', 42: 'c', 43: 'b', 44: 'b',
+    };
+    
+    // Constants for scoring
+    const FIRST_SCORABLE = 0; // Question 1 is at index 0
+    const LAST_SCORABLE = 39; // Question 40 is at index 39
+    const PASS_MARK = 30;
+
+    // Helper function to mark a question with visual feedback
+    function markQuestion(index, isCorrect) {
+      const questionCard = document.getElementById(`q${index + 1}`);
+      if (isCorrect) {
+        questionCard.classList.add('answer-correct');
+      } else {
+        questionCard.classList.add('answer-wrong');
+      }
+    }
+
+    const form = document.getElementById('mockExamForm');
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      let scoreLight = 0;
+      let scoreAll = 0;
+      const totalQuestions = 45;
+
+      // Clear previous feedback
+      const questionCards = document.querySelectorAll('.question-card');
+      questionCards.forEach(card => {
+        card.classList.remove('answer-correct', 'answer-wrong');
+      });
+
+      // Grade the exam
+      for (let i = 0; i < totalQuestions; i++) {
+        const questionName = `q${i + 1}`;
+        const chosen = form.elements[questionName]?.value;
+        const correct = ANSWER_KEY[i];
+        const isCorrect = chosen === correct;
+        if (chosen) {
+          if (isCorrect) scoreAll++;
+          if (i >= FIRST_SCORABLE && i <= LAST_SCORABLE && isCorrect) scoreLight++;
+        }
+        // Visual feedback
+        markQuestion(i, isCorrect);
+      }
+
+      const passed = scoreLight >= PASS_MARK;
+
+      // Build result message
+      const resultHtml = `
+        <h4 class="mb-1">${passed ? '✅ Pass (Light Vehicles)' : '❌ Fail (Light Vehicles)'}</h4>
+        <div class="mb-1"><strong>Light-vehicle score (Q1–40):</strong> ${scoreLight} / 40 &nbsp;•&nbsp; <strong>Pass mark:</strong> ${PASS_MARK}</div>
+        <div class="mb-2"><strong>Overall score (Q1–50):</strong> ${scoreAll} / 50</div>
+        <p class="mb-0 note">Your official test is computerized with instant results. Study from the latest Highway Code (Sinhala / Tamil / English) and practice regularly.</p>
+      `;
+
+      document.getElementById('results').innerHTML = resultHtml;
+      document.getElementById('results').style.display = 'block';
+      if (!passed) {
+        document.getElementById('results').classList.add('fail');
+      } else {
+        document.getElementById('results').classList.remove('fail');
+      }
+      document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+
+      // Save the light vehicle score to the progress tracker
+      if (window.saveProgress) {
+        window.saveProgress(scoreLight);
+      }
+    });
+  </script>
+</body>
+</html>

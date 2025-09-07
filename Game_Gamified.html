@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LankaDrive Trainer — Sri Lankan Road Signs</title>
+<style>
+:root {
+  --sky: linear-gradient(135deg, #87CEEB 0%, #98E4FF 50%, #B6F3FF 100%);
+  --road: #2b2b2b;
+  --lane: #FFD700;
+  --ui: #003b67;
+  --good: #23a559;
+  --bad: #d04848;
+  --accent: #FF6B35;
+  --shadow: rgba(0, 0, 0, 0.15);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--sky);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Animated clouds background */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  background: 
+    radial-gradient(ellipse 80px 40px at 20% 30%, rgba(255,255,255,0.3) 40%, transparent 50%),
+    radial-gradient(ellipse 60px 30px at 70% 20%, rgba(255,255,255,0.25) 40%, transparent 50%),
+    radial-gradient(ellipse 100px 50px at 50% 40%, rgba(255,255,255,0.2) 40%, transparent 50%);
+  animation: float-clouds 20s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+@keyframes float-clouds {
+  0%, 100% { transform: translateX(-10%); }
+  50% { transform: translateX(-5%); }
+}
+
+header {
+  text-align: center;
+  padding: 1rem;
+  background: linear-gradient(135deg, #003b67 0%, #0056a3 100%);
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  position: relative;
+  z-index: 15;
+}
+
+header::before {
+  content: '🇱🇰';
+  margin-right: 0.5rem;
+  font-size: 1.2em;
+}
+
+#game {
+  position: relative;
+  width: 100vw;
+  height: calc(100vh - 80px);
+  background: var(--sky);
+  overflow: hidden;
+}
+
+.hud {
+  position: absolute;
+  top: 0; 
+  left: 0; 
+  right: 0;
+  display: flex;
+  gap: 0.8rem;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  color: var(--ui);
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+  z-index: 10;
+  flex-wrap: wrap;
+  background: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 70%, transparent 100%);
+}
+
+.hud span, .hud button {
+  padding: 0.6rem 1rem;
+  background: rgba(255,255,255,0.95);
+  border-radius: 25px;
+  box-shadow: 0 4px 12px var(--shadow);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255,255,255,0.8);
+}
+
+.hud button {
+  border: 2px solid var(--ui);
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--ui);
+  transition: all 0.3s ease;
+  font-size: 0.9rem;
+}
+
+.hud button:hover {
+  background: var(--ui);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px var(--shadow);
+}
+
+#prompt { 
+  font-size: 1.1rem; 
+  background: linear-gradient(135deg, #FFE5CC 0%, #FFF2E5 100%);
+  border: 2px solid var(--accent);
+  color: var(--accent);
+}
+
+#prompt::before {
+  content: '🎯 ';
+  margin-right: 0.3rem;
+}
+
+.road {
+  position: absolute;
+  inset: 0;
+  left: 50%;
+  width: min(540px, 90vw);
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, var(--road) 0%, #1a1a1a 100%);
+  border-left: 8px solid #1f1f1f;
+  border-right: 8px solid #1f1f1f;
+  overflow: hidden;
+  box-shadow: 
+    inset 0 0 0 4px #333,
+    0 0 30px rgba(0,0,0,0.3);
+}
+
+.laneStripe {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 90px;
+  background: linear-gradient(180deg, var(--lane) 0%, #FFA500 100%);
+  opacity: 0.9;
+  border-radius: 7px;
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+}
+
+#car {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70px;
+  height: 110px;
+  border-radius: 15px 15px 8px 8px;
+  background: linear-gradient(180deg, #ff4444 0%, #cc2222 100%);
+  box-shadow: 
+    0 8px 0 #b01 inset, 
+    0 0 0 6px #fff inset,
+    0 8px 20px rgba(0,0,0,0.3);
+  transition: transform 0.2s ease;
+}
+
+#car:hover {
+  transform: translateX(-50%) scale(1.05);
+}
+
+#car::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 12px;
+  background: #FFD700;
+  border-radius: 4px;
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.6);
+}
+
+#car::after {
+  content: "";
+  position: absolute;
+  left: 12px; 
+  right: 12px; 
+  top: 20px;
+  height: 40px;
+  background: linear-gradient(135deg, #9ad1ff 0%, #e6f6ff 100%);
+  border-radius: 8px;
+  border: 2px solid rgba(255,255,255,0.3);
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.5);
+}
+
+.sign {
+  position: absolute;
+  top: -110px;
+  width: 90px; 
+  height: 90px;
+  padding: 8px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f8f8 100%);
+  border-radius: 15px;
+  border: 4px solid #0a3c68;
+  box-shadow: 
+    0 8px 20px rgba(0,0,0,0.2),
+    0 4px 8px rgba(0,0,0,0.1),
+    inset 0 1px 2px rgba(255,255,255,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease;
+  animation: sign-entry 0.3s ease-out;
+}
+
+@keyframes sign-entry {
+  from { 
+    transform: scale(0.8) rotateY(15deg); 
+    opacity: 0; 
+  }
+  to { 
+    transform: scale(1) rotateY(0deg); 
+    opacity: 1; 
+  }
+}
+
+.sign:hover {
+  transform: scale(1.05);
+}
+
+.sign img { 
+  max-width: 100%; 
+  max-height: 100%; 
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+}
+
+.controls {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2rem;
+  z-index: 10;
+}
+
+.btn {
+  user-select: none;
+  touch-action: manipulation;
+  border: 0;
+  border-radius: 50px;
+  padding: 20px 24px;
+  font-size: 24px;
+  font-weight: 700;
+  background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.85) 100%);
+  color: var(--ui);
+  box-shadow: 
+    0 4px 0 rgba(10,60,104,0.2) inset, 
+    0 8px 20px rgba(0,0,0,0.15),
+    0 0 0 3px rgba(255,255,255,0.8);
+  transition: all 0.2s ease;
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(10,60,104,0.3);
+}
+
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 
+    0 2px 0 rgba(10,60,104,0.2) inset, 
+    0 4px 10px rgba(0,0,0,0.15);
+}
+
+.btn:hover {
+  background: linear-gradient(135deg, rgba(255,255,255,1) 0%, rgba(240,248,255,1) 100%);
+  transform: translateY(-2px);
+  box-shadow: 
+    0 4px 0 rgba(10,60,104,0.3) inset, 
+    0 12px 24px rgba(0,0,0,0.2);
+}
+
+.toast {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1rem 1.5rem;
+  border-radius: 30px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  display: none;
+  z-index: 20;
+  animation: toast-pop 0.3s ease-out;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+@keyframes toast-pop {
+  0% { 
+    transform: translateX(-50%) scale(0.8) translateY(-10px); 
+    opacity: 0; 
+  }
+  100% { 
+    transform: translateX(-50%) scale(1) translateY(0); 
+    opacity: 1; 
+  }
+}
+
+.good { 
+  background: linear-gradient(135deg, #eafff1 0%, #d4edda 100%); 
+  color: #066b34; 
+  border: 3px solid var(--good);
+}
+
+.good::before {
+  content: '✅ ';
+  margin-right: 0.5rem;
+}
+
+.bad { 
+  background: linear-gradient(135deg, #fff1f1 0%, #f8d7da 100%); 
+  color: #7a2020; 
+  border: 3px solid var(--bad);
+}
+
+.bad::before {
+  content: '❌ ';
+  margin-right: 0.5rem;
+}
+
+/* Topic Section Styles */
+.topic-section {
+  position: absolute;
+  top: 100px;
+  right: 20px;
+  width: 280px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 1.5rem;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(0,59,103,0.2);
+  z-index: 5;
+  animation: slide-in 0.5s ease-out;
+}
+
+@keyframes slide-in {
+  from { 
+    transform: translateX(100%); 
+    opacity: 0; 
+  }
+  to { 
+    transform: translateX(0); 
+    opacity: 1; 
+  }
+}
+
+.topic-section h3 {
+  color: var(--ui);
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+  text-align: center;
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 0.5rem;
+}
+
+.topic-section h3::before {
+  content: '📚 ';
+  margin-right: 0.5rem;
+}
+
+.topic-content {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #333;
+}
+
+.topic-content p {
+  margin-bottom: 1rem;
+}
+
+.topic-content ul {
+  margin-left: 1rem;
+  margin-bottom: 1rem;
+}
+
+.topic-content li {
+  margin-bottom: 0.5rem;
+}
+
+.highlight {
+  background: linear-gradient(120deg, rgba(255,107,53,0.2) 0%, transparent 100%);
+  padding: 0.2rem 0.4rem;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+  .topic-section {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: calc(100% - 40px);
+    margin: 20px;
+    order: -1;
+  }
+  
+  .hud {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  
+  .hud span, .hud button {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+  }
+  
+  .controls {
+    gap: 1rem;
+  }
+  
+  .btn {
+    padding: 16px 20px;
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  header {
+    font-size: 1.2rem;
+    padding: 0.8rem;
+  }
+  
+  .topic-section {
+    width: calc(100% - 20px);
+    margin: 10px;
+    padding: 1rem;
+  }
+}
+</style>
+</head>
+<body>
+<header>LankaDrive Trainer — Sri Lankan Road Signs</header>
+<div id="game">
+  <div class="hud">
+    <span id="prompt">Catch: <strong>—</strong></span>
+    <span>Score: <strong id="score">0</strong></span>
+    <span>Lives: <strong id="lives">3</strong></span>
+    <span>Level: <strong id="level">1</strong></span>
+    <button onclick="window.location.reload()">🔄 Refresh</button>
+    <button onclick="window.location.href='index.html'">⬅ Back</button>
+  </div>
+  
+  <div class="topic-section">
+    <h3>Learning Topic</h3>
+    <div class="topic-content">
+      <p><strong>Sri Lankan Road Signs Recognition</strong></p>
+      <p>Master the essential road signs used throughout Sri Lanka to become a safer driver.</p>
+      
+      <p><span class="highlight">Key Categories:</span></p>
+      <ul>
+        <li><strong>Regulatory:</strong> Stop, No Entry, Speed Limits</li>
+        <li><strong>Warning:</strong> Curves, Crossroads, Pedestrian Crossings</li>
+        <li><strong>Informational:</strong> School Zones, Traffic Signals</li>
+      </ul>
+      
+      <p><span class="highlight">Game Instructions:</span></p>
+      <p>Use arrow keys or buttons to move your car and catch the correct road sign that matches the description shown above!</p>
+    </div>
+  </div>
+  
+  <div class="road" id="road">
+    <div id="car" aria-label="Car"></div>
+  </div>
+  <div class="controls">
+    <button class="btn" id="leftBtn" aria-label="Move left">⟵</button>
+    <button class="btn" id="rightBtn" aria-label="Move right">⟶</button>
+  </div>
+  <div id="toast" class="toast"></div>
+</div>
+
+<script>
+// Signs (replace with your own image paths or online URLs)
+const SIGNS = [
+  { img: "img/stop.png", meaning: "Stop" },
+  { img: "img/No Entry.png", meaning: "No Entry" },
+  { img: "img/No Parking and Standing.png", meaning: "No Parking and Standing" },
+  { img: "img/image.png", meaning: "Speed limit 30 km/h" },
+  { img: "img/70.jpeg", meaning: "Speed limit 70 km/h" },
+  { img: "img/Height limit.png", meaning: "Height limit" },
+  { img: "img/Curve left1.png", meaning: "Curve left" },
+  { img: "img/Curve right.png", meaning: "Curve right" },
+  { img: "img/Pedestrian crossing1.png", meaning: "Pedestrian crossing" },
+  { img: "img/download.png", meaning: "School ahead" },
+  { img: "img/Crossroads.jpeg", meaning: "Crossroads" },
+  { img: "img/Traffic signals ahead.jpeg", meaning: "Traffic signals ahead" }
+];
+
+const LANES = 3;
+const ROAD = document.getElementById("road");
+const CAR = document.getElementById("car");
+const PROMPT = document.querySelector("#prompt strong");
+const SCORE_EL = document.getElementById("score");
+const LIVES_EL = document.getElementById("lives");
+const LEVEL_EL = document.getElementById("level");
+const TOAST = document.getElementById("toast");
+
+let roadRect, laneX = [], carLane = 1;
+let score = 0, lives = 3, level = 1;
+let currentTarget = null;
+let falling = [];
+let speed = 3.2;
+let spawnEveryMs = 1300;
+let running = true;
+
+function buildLanes() {
+  roadRect = ROAD.getBoundingClientRect();
+  laneX = Array.from({length: LANES}, (_, i) => roadRect.width * (i + 0.5) / LANES);
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement("div");
+    s.className = "laneStripe";
+    s.style.top = (i * 140) + "px";
+    ROAD.appendChild(s);
+  }
+}
+function updateLaneStripes() {
+  const stripes = ROAD.querySelectorAll(".laneStripe");
+  stripes.forEach(el => {
+    let y = parseFloat(el.style.top) || 0;
+    y += speed * 1.4;
+    if (y > window.innerHeight) y = -100;
+    el.style.top = y + "px";
+  });
+}
+
+function placeCar() { CAR.style.left = (laneX[carLane] - 35) + "px"; }
+function moveLeft() { carLane = Math.max(0, carLane - 1); placeCar(); }
+function moveRight() { carLane = Math.min(LANES - 1, carLane + 1); placeCar(); }
+document.addEventListener("keydown", e => { if (e.key==="ArrowLeft") moveLeft(); else if(e.key==="ArrowRight") moveRight(); });
+document.getElementById("leftBtn").onclick=moveLeft;
+document.getElementById("rightBtn").onclick=moveRight;
+
+function pickQuestion() { currentTarget = SIGNS[Math.floor(Math.random() * SIGNS.length)]; PROMPT.textContent=currentTarget.meaning; }
+function spawnSign() {
+  const isTarget = Math.random()<0.45;
+  const data = isTarget? currentTarget: SIGNS[Math.floor(Math.random()*SIGNS.length)];
+  const el = document.createElement("div"); el.className="sign"; el.dataset.meaning=data.meaning;
+  const img=document.createElement("img"); img.src=data.img; img.alt=data.meaning; el.appendChild(img);
+  const lane=Math.floor(Math.random()*LANES); el.style.left=(laneX[lane]-45)+"px"; ROAD.appendChild(el); falling.push(el);
+}
+
+let lastSpawn=0;
+function loop(ts){
+  if(!running)return;
+  updateLaneStripes();
+  falling.forEach((el,i)=>{
+    const top=(parseFloat(el.style.top)||-100)+speed*2.2;
+    el.style.top=top+"px";
+    const rCar=CAR.getBoundingClientRect(), r=el.getBoundingClientRect();
+    if(r.bottom>=rCar.top && r.left<rCar.right && r.right>rCar.left){
+      const correct=el.dataset.meaning===currentTarget.meaning;
+      onCatch(correct); el.remove(); falling.splice(i,1);
+    } else if(top>window.innerHeight+40){ el.remove(); falling.splice(i,1); }
+  });
+  if(ts-lastSpawn>spawnEveryMs){ spawnSign(); lastSpawn=ts; }
+  requestAnimationFrame(loop);
+}
+
+function toast(msg,good){ TOAST.textContent=msg; TOAST.className="toast "+(good?"good":"bad"); TOAST.style.display="block"; clearTimeout(toast._t); toast._t=setTimeout(()=>TOAST.style.display="none",700);}
+function onCatch(correct){
+  if(correct){ score+=10; SCORE_EL.textContent=score; toast("+10 Correct!",true); nextRound(); }
+  else{ score=Math.max(0,score-5); SCORE_EL.textContent=score; lives--; LIVES_EL.textContent=lives; toast("−5 Wrong sign",false); if(lives<=0){running=false;PROMPT.textContent="Game Over — Press Refresh";TOAST.style.display="none";} }
+}
+function nextRound(){
+  falling.forEach(el=>el.remove()); falling=[];
+  if(score>0 && score%40===0){ level++; LEVEL_EL.textContent=level; speed+=0.6; spawnEveryMs=Math.max(600,spawnEveryMs-120);}
+  pickQuestion();
+}
+
+function start(){ buildLanes(); placeCar(); pickQuestion(); requestAnimationFrame(loop); }
+window.addEventListener("resize",()=>{ ROAD.querySelectorAll(".laneStripe").forEach(s=>s.remove()); buildLanes(); placeCar(); });
+start();
+</script>
+</body>
+</html>

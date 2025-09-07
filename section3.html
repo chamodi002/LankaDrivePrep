@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Section 3 | Road Safety & Driving Practices</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"/>
+  <style>
+    :root { --primary: #F3BD00; --dark: #0C2B4B; --light: #f8f9fa; }
+    body { background: var(--light); font-family: 'Segoe UI', sans-serif; }
+    .exam-header { background: linear-gradient(to right,#002244,#004488); color: white; padding: 2rem; text-align: center; }
+    .exam-header h1 { font-size: 2.2rem; font-weight: 700; }
+    .exam-section { max-width: 1000px; margin: 2rem auto; background: white; box-shadow: 0 0 20px rgba(0,0,0,0.1); padding: 2rem; border-radius: 10px; }
+    .timer-display { text-align: right; font-size: 1.5rem; font-weight: 700; color: #d9534f; margin-bottom: 1rem; }
+    .question { margin-bottom: 1.5rem; }
+    .question h5 { margin-bottom: 1rem; color: var(--dark); font-size: 1rem; }
+    .options label { display: block; background: #f1f1f1; border: 1px solid #ccc; padding: 0.5rem; border-radius: 5px; margin-bottom: 0.5rem; cursor: pointer; transition: background 0.3s; }
+    .options input[type='radio'] { display: none; }
+    .options input[type='radio']:checked + label { background-color: var(--primary); color: white; font-weight: 500; }
+    .submit-btn { display: block; width: 100%; margin-top: 2rem; background: var(--primary); border: none; color: white; padding: 1rem; font-size: 1.1rem; border-radius: 6px; }
+    .submit-btn:hover { background: #e0aa00; }
+    footer { background: #092139; color: white; text-align: center; padding: 1.5rem 1rem; margin-top: 3rem; }
+  </style>
+</head>
+<body>
+  <div class="exam-header">
+    <h1>Section 3: Road Safety & Driving Practices</h1>
+    <p>Time Remaining: <span id="timer">01:00</span></p>
+  </div>
+
+  <div class="exam-section">
+    <form id="mockExamForm">
+      </form>
+    <button type="button" class="submit-btn" onclick="calculateScore()">Submit Section 3</button>
+    <div id="result" class="mt-4" style="font-size: 1.3rem; font-weight: 700;"></div>
+  </div>
+
+  <footer>&copy; 2025 LankaDrivePrep | Mock Exam</footer>
+
+  <audio id="bellSound" src="https://www.soundjay.com/buttons/sounds/bell-ring-01.mp3" preload="auto"></audio>
+  <audio id="alarmSound" src="https://www.soundjay.com/misc/sounds/alarm-clock-01.mp3" preload="auto"></audio>
+
+  <script>
+    const questions = [
+      { q: "What is the recommended 'two-second rule' used for?", options: ["Checking mirrors", "Maintaining a safe following distance", "Changing lanes", "Parking"], answer: "Maintaining a safe following distance" },
+      { q: "What should you do if your vehicle breaks down on a highway?", options: ["Leave the vehicle and walk for help", "Park on the side of the road with hazard lights on", "Attempt to fix it in the middle of the road", "Call a friend to tow you"], answer: "Park on the side of the road with hazard lights on" },
+      { q: "When is it most dangerous to drive on a wet road?", options: ["During heavy rain", "Just after the rain starts", "When it stops raining", "At night"], answer: "Just after the rain starts" },
+      { q: "What is the primary cause of hydroplaning?", options: ["Low tire pressure", "Worn-out tires", "High speed on wet road", "All of the above"], answer: "All of the above" },
+      { q: "In a foggy condition, which lights should you use?", options: ["High beam headlights", "Parking lights only", "Low beam headlights or fog lights", "Hazard lights"], answer: "Low beam headlights or fog lights" },
+      { q: "What is the correct way to use a roundabout?", options: ["Give way to vehicles on your right", "Give way to vehicles on your left", "Enter and exit as fast as possible", "Stop and wait for a signal"], answer: "Give way to vehicles on your right" },
+      { q: "What does 'defensive driving' mean?", options: ["Driving slowly", "Driving a large vehicle", "Driving to avoid accidents regardless of others' actions", "Driving aggressively"], answer: "Driving to avoid accidents regardless of others' actions" },
+      { q: "How should you respond to a vehicle tailgating you?", options: ["Tap your brakes", "Speed up", "Slow down gradually and allow them to pass", "Swerving"], answer: "Slow down gradually and allow them to pass" },
+      { q: "What is the safest way to change lanes?", options: ["Signal, check mirrors, check blind spots, then change", "Signal only and change", "Change lanes quickly", "Change lanes without signaling if no one is close"], answer: "Signal, check mirrors, check blind spots, then change" },
+      { q: "When driving at night, you should be able to stop your vehicle within the range of your?", options: ["Hearing", "Headlights", "Side mirrors", "Hazard lights"], answer: "Headlights" }
+    ];
+
+    function renderQuestions() {
+      const form = document.getElementById("mockExamForm");
+      let html = '';
+      questions.forEach((item, i) => {
+        const qNumber = i + 1;
+        html += `<div class="question"><h5>${qNumber}. ${item.q}</h5><div class="options">`;
+        item.options.forEach((opt, j) => {
+          const optId = `q${qNumber}_${j}`;
+          html += `<input type="radio" id="${optId}" name="q${qNumber}" value="${opt}"><label for="${optId}">${opt}</label>`;
+        });
+        html += `</div></div>`;
+      });
+      form.innerHTML = html;
+    }
+
+    function calculateScore() {
+      let score = 0;
+      const resultsDiv = document.getElementById("result");
+      questions.forEach((item, i) => {
+        const qNumber = i + 1;
+        const selected = document.querySelector(`input[name="q${qNumber}"]:checked`);
+        if (selected && selected.value === item.answer) {
+          score += 5;
+        }
+      });
+      resultsDiv.innerText = `Your Score: ${score} / 50 Marks`;
+    }
+
+    // Timer & Alarm Functionality
+    let timeLeft = 60; // 1 minute in seconds
+    const timerElement = document.getElementById('timer');
+    const bellSound = document.getElementById('bellSound');
+    const alarmSound = document.getElementById('alarmSound');
+
+    function startTimer() {
+      const timer = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerElement.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        
+        // Play bell sound at 10 seconds remaining
+        if (timeLeft === 10) {
+            bellSound.play();
+        }
+
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          timerElement.textContent = "Time's up!";
+          document.getElementById('mockExamForm').style.pointerEvents = 'none'; // Disable form
+          alarmSound.play(); // Play the louder alarm sound
+          alert("Time's up! Your exam has been submitted automatically.");
+          calculateScore();
+        }
+        timeLeft--;
+      }, 1000);
+    }
+    
+    renderQuestions();
+    startTimer();
+  </script>
+</body>
+</html>
